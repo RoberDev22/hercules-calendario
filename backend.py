@@ -14,6 +14,12 @@ EQUIPO = "Hércules CF"
 COMPETICION = "1ª RFEF · Grupo 2"
 TEMPORADA = "2026/27"
 
+MESES_ES = {
+    1: "enero", 2: "febrero", 3: "marzo", 4: "abril",
+    5: "mayo", 6: "junio", 7: "julio", 8: "agosto",
+    9: "septiembre", 10: "octubre", 11: "noviembre", 12: "diciembre",
+}
+
 
 @dataclass
 class Partido:
@@ -34,6 +40,18 @@ class Partido:
     @property
     def destacado(self) -> bool:
         return self.nota is not None
+
+    @property
+    def fecha_larga(self) -> str:
+        return f"{self.fecha.day} de {MESES_ES[self.fecha.month]} de {self.fecha.year}"
+
+    @property
+    def fecha_corta(self) -> str:
+        return f"{self.fecha.day:02d}/{self.fecha.month:02d}"
+
+    @property
+    def mes_anio(self) -> str:
+        return f"{MESES_ES[self.fecha.month].capitalize()} {self.fecha.year}"
 
 
 def cargar_partidos() -> list[Partido]:
@@ -75,6 +93,11 @@ def proximo_partido(partidos: list[Partido], hoy: date | None = None) -> Partido
     hoy = hoy or date.today()
     futuros = [p for p in partidos if p.fecha >= hoy]
     return min(futuros, key=lambda p: p.fecha) if futuros else None
+
+
+def dias_restantes(partido: Partido, hoy: date | None = None) -> int:
+    hoy = hoy or date.today()
+    return (partido.fecha - hoy).days
 
 
 def estadisticas(partidos: list[Partido]) -> dict:
