@@ -1,4 +1,6 @@
+import base64
 from itertools import groupby
+from pathlib import Path
 
 import pandas as pd
 import streamlit as st
@@ -14,7 +16,12 @@ from backend import (
     proximo_partido,
 )
 
-st.set_page_config(page_title=f"Calendario {EQUIPO}", page_icon="🛡️", layout="centered")
+_ESCUDO_PATH = Path(__file__).parent / "assets" / "escudo.png"
+st.set_page_config(
+    page_title=f"Calendario {EQUIPO}",
+    page_icon=str(_ESCUDO_PATH) if _ESCUDO_PATH.exists() else "🛡️",
+    layout="centered",
+)
 
 
 def _html(bloque: str) -> str:
@@ -30,6 +37,14 @@ def _html(bloque: str) -> str:
     return "\n".join(lineas)
 
 
+ASSETS_DIR = Path(__file__).parent / "assets"
+
+
+@st.cache_data
+def _escudo_b64() -> str:
+    return base64.b64encode((ASSETS_DIR / "escudo.png").read_bytes()).decode()
+
+
 # ---------------------------------------------------------------------------
 # Estilos
 # ---------------------------------------------------------------------------
@@ -42,10 +57,13 @@ st.markdown(
     html, body, [class*="css"] { font-family: 'Inter', -apple-system, sans-serif; }
 
     :root {
-        --hcf-navy: #0B1F3D;
-        --hcf-blue: #1D4E9B;
+        /* Paleta oficial del Hércules CF (herculesdealicantecf.com): azul marino, azul del escudo y dorado */
+        --hcf-navy: #0A3677;
+        --hcf-blue: #245698;
         --hcf-blue-light: #EAF1FF;
-        --hcf-accent: #F5A623;
+        --hcf-accent: #C8A030;
+        --hcf-accent-dark: #6B4F14;
+        --hcf-accent-bg: #FBF1DC;
         --hcf-bg: #F4F6FB;
         --hcf-card: #FFFFFF;
         --hcf-border: #E4E9F2;
@@ -54,7 +72,7 @@ st.markdown(
         --hcf-home-bg: #E6F7EF;
         --hcf-home-text: #157A57;
         --hcf-away-bg: #EAF1FF;
-        --hcf-away-text: #1D4E9B;
+        --hcf-away-text: #245698;
     }
 
     .stApp { background: var(--hcf-bg); }
@@ -74,13 +92,13 @@ st.markdown(
     }
     .hcf-hero-top { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
     .hcf-crest {
-        width: 46px; height: 46px; border-radius: 50%;
-        background: rgba(255,255,255,0.12);
+        width: 50px; height: 50px; border-radius: 50%;
+        background: rgba(255,255,255,0.14);
         border: 1.5px solid rgba(255,255,255,0.35);
         display: flex; align-items: center; justify-content: center;
-        font-weight: 800; font-size: 14px; color: #fff; letter-spacing: 0.5px;
-        flex-shrink: 0;
+        flex-shrink: 0; padding: 5px; box-sizing: border-box;
     }
+    .hcf-crest img { width: 100%; height: 100%; object-fit: contain; }
     .hcf-title { color: #fff; font-size: 1.5rem; font-weight: 800; line-height: 1.15; margin: 0; }
     .hcf-subtitle { color: rgba(255,255,255,0.75); font-size: 0.85rem; font-weight: 500; margin: 2px 0 0; }
 
@@ -102,7 +120,7 @@ st.markdown(
     .hcf-next-match { font-size: 1.02rem; font-weight: 700; color: var(--hcf-text); }
     .hcf-next-date { font-size: 0.8rem; color: var(--hcf-muted); margin-top: 1px; }
     .hcf-countdown {
-        background: var(--hcf-accent); color: #fff; font-weight: 700; font-size: 0.78rem;
+        background: var(--hcf-accent); color: var(--hcf-navy); font-weight: 700; font-size: 0.78rem;
         padding: 7px 12px; border-radius: 20px; white-space: nowrap; flex-shrink: 0;
     }
 
@@ -157,7 +175,7 @@ st.markdown(
     .hcf-match-rival { font-size: 0.97rem; font-weight: 700; color: var(--hcf-text); }
     .hcf-match-date { font-size: 0.78rem; color: var(--hcf-muted); margin-top: 1px; }
     .hcf-match-note {
-        font-size: 0.78rem; color: #92620A; background: #FFF6E6; border-left: 3px solid var(--hcf-accent);
+        font-size: 0.78rem; color: var(--hcf-accent-dark); background: var(--hcf-accent-bg); border-left: 3px solid var(--hcf-accent);
         border-radius: 6px; padding: 5px 9px; margin-top: 7px;
     }
     .hcf-badge {
@@ -230,7 +248,7 @@ st.markdown(
         f"""
     <div class="hcf-hero">
         <div class="hcf-hero-top">
-            <div class="hcf-crest">HCF</div>
+            <div class="hcf-crest"><img src="data:image/png;base64,{_escudo_b64()}" alt="Escudo Hércules CF"></div>
             <div>
                 <p class="hcf-title">{EQUIPO}</p>
                 <p class="hcf-subtitle">{COMPETICION} · Temporada {TEMPORADA}</p>
