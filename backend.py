@@ -13,11 +13,17 @@ DATA_PATH = Path(__file__).parent / "data" / "partidos.json"
 EQUIPO = "Hércules CF"
 COMPETICION = "1ª RFEF · Grupo 2"
 TEMPORADA = "2026/27"
+ESTADIO = "Estadio José Rico Pérez"
 
 MESES_ES = {
     1: "enero", 2: "febrero", 3: "marzo", 4: "abril",
     5: "mayo", 6: "junio", 7: "julio", 8: "agosto",
     9: "septiembre", 10: "octubre", 11: "noviembre", 12: "diciembre",
+}
+
+DIAS_ES = {
+    0: "Lunes", 1: "Martes", 2: "Miércoles", 3: "Jueves",
+    4: "Viernes", 5: "Sábado", 6: "Domingo",
 }
 
 
@@ -42,8 +48,16 @@ class Partido:
         return self.nota is not None
 
     @property
+    def dia_semana(self) -> str:
+        return DIAS_ES[self.fecha.weekday()]
+
+    @property
     def fecha_larga(self) -> str:
         return f"{self.fecha.day} de {MESES_ES[self.fecha.month]} de {self.fecha.year}"
+
+    @property
+    def fecha_con_dia(self) -> str:
+        return f"{self.dia_semana}, {self.fecha_larga}"
 
     @property
     def fecha_corta(self) -> str:
