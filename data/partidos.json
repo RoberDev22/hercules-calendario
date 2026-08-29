@@ -1,5 +1,5 @@
 [
-  {"jornada": 1, "fecha": "2026-08-30", "rival": "Real Murcia CF", "local": true, "nota": "Estreno liguero ante un rival histórico de la zona"},
+  {"jornada": 1, "fecha": "2026-08-29", "rival": "Real Murcia CF", "local": true, "nota": "Estreno liguero ante un rival histórico de la zona"},
   {"jornada": 2, "fecha": "2026-09-06", "rival": "Atlético Madrileño", "local": true, "nota": null},
   {"jornada": 3, "fecha": "2026-09-13", "rival": "CE Europa", "local": false, "nota": null},
   {"jornada": 4, "fecha": "2026-09-20", "rival": "Juventud de Torremolinos CF", "local": true, "nota": null},
